@@ -12,9 +12,12 @@ import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.web.dto.AgenceChiffreAffairesDTO;
+import tn.esprit.autoloc.web.dto.AgenceResponse;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.web.dto.ContratRequest;
 import tn.esprit.autoloc.web.dto.ContratResponse;
+import tn.esprit.autoloc.web.mapper.AgenceMapper;
 import tn.esprit.autoloc.web.mapper.ContratMapper;
 
 @Service
@@ -26,8 +29,6 @@ public class ContratServiceImpl implements IContratService {
 
     @Override
     public ContratResponse create(ContratRequest request) {
-        // La validation @DecimalMin gère déjà le montant négatif au niveau DTO ;
-        // on conserve la vérification applicative pour la cohérence métier.
         validerMontant(request.getMontantTotal());
         Contrat contrat = ContratMapper.toEntity(request);
         return ContratMapper.toResponse(contratRepository.save(contrat));
@@ -99,6 +100,52 @@ public class ContratServiceImpl implements IContratService {
 
         reservationRepository.save(reservation);
         return ContratMapper.toDTO(contrat);
+    }
+
+    // -------------------------------------------------------------------------
+    // Keyword — contrats d'un client par nom + prénom
+    // -------------------------------------------------------------------------
+    @Override
+    public List<ContratResponse> findContratsByClientNomPrenom(String nom, String prenom) {
+        return contratRepository
+                .findByReservationClientNomIgnoreCaseAndReservationClientPrenomIgnoreCase(nom, prenom)
+                .stream()
+                .map(ContratMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // -------------------------------------------------------------------------
+    // Keyword — agences ayant un contrat supérieur à un montant donné
+    // -------------------------------------------------------------------------
+    @Override
+    public List<AgenceResponse> findAgencesAvecContratSuperieurA(BigDecimal montantMinimum) {
+        return contratRepository.findAgencesAvecContratSuperieurA(montantMinimum)
+                .stream()
+                .map(AgenceMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // -------------------------------------------------------------------------
+    // JPQL — contrats arrivant à échéance sous N heures
+    // -------------------------------------------------------------------------
+    @Override
+    public List<ContratResponse> findContratsEcheantSousNHeures(int nHeures) {
+        LocalDate maintenant = LocalDate.now();
+        // On arrondit N heures au prochain jour entier pour rester en LocalDate
+        long joursSupplementaires = (nHeures + 23) / 24;
+        LocalDate echeance = maintenant.plusDays(joursSupplementaires);
+        return contratRepository.findContratsEcheantSousNHeures(maintenant, echeance)
+                .stream()
+                .map(ContratMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // -------------------------------------------------------------------------
+    // JPQL — chiffre d'affaires par agence
+    // -------------------------------------------------------------------------
+    @Override
+    public List<AgenceChiffreAffairesDTO> findChiffreAffairesParAgence() {
+        return contratRepository.findChiffreAffairesParAgence();
     }
 
     private void validerMontant(BigDecimal montant) {

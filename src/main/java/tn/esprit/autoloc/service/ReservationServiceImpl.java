@@ -6,8 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
@@ -17,12 +19,15 @@ import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.web.dto.ClientTopReservationsDTO;
 import tn.esprit.autoloc.web.dto.ReservationRequest;
 import tn.esprit.autoloc.web.dto.ReservationResponse;
 import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
+import tn.esprit.autoloc.web.dto.VehiculeResponse;
 import tn.esprit.autoloc.web.mapper.ContratMapper;
 import tn.esprit.autoloc.web.mapper.ReservationMapper;
+import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -60,12 +65,10 @@ public class ReservationServiceImpl implements IReservationService {
         validerReservation(request);
         Reservation existante = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
-
         existante.setDateDebut(request.getDateDebut());
         existante.setDateFin(request.getDateFin());
         existante.setStatut(request.getStatut());
         lierAssociations(existante, request);
-
         return ReservationMapper.toResponse(reservationRepository.save(existante));
     }
 
@@ -127,9 +130,45 @@ public class ReservationServiceImpl implements IReservationService {
         return ReservationMapper.toResponseDTO(reservationSauvegardee);
     }
 
+    // -------------------------------------------------------------------------
+    // Keyword — réservations d'un client pour un véhicule, date fin entre deux bornes, triées desc
+    // -------------------------------------------------------------------------
+    @Override
+    public List<ReservationResponse> findReservationsByClientVehiculeEtPeriodeDateFin(
+            Long idClient, Long idVehicule, LocalDate dateFinDebut, LocalDate dateFinFin) {
+        return reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        idClient, idVehicule, dateFinDebut, dateFinFin)
+                .stream()
+                .map(ReservationMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // -------------------------------------------------------------------------
+    // JPQL — véhicules disponibles pour une ville, catégorie et période
+    // -------------------------------------------------------------------------
+    @Override
+    public List<VehiculeResponse> findVehiculesDisponibles(
+            String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        return reservationRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+                .stream()
+                .map(VehiculeMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    // -------------------------------------------------------------------------
+    // JPQL — top 5 clients par nombre de réservations
+    // -------------------------------------------------------------------------
+    @Override
+    public List<ClientTopReservationsDTO> findTop5ClientsParNombreDeReservations() {
+        return reservationRepository.findTop5ClientsParNombreDeReservations(PageRequest.of(0, 5));
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers privés
+    // -------------------------------------------------------------------------
     private void lierAssociations(Reservation reservation, ReservationRequest request) {
         lierVehiculeEtClient(reservation, request.getVehiculeId(), request.getClientId());
-
         if (request.getContratId() != null) {
             Contrat contrat = contratRepository.findById(request.getContratId())
                     .orElseThrow(() -> new ResourceNotFoundException("Contrat", request.getContratId()));
@@ -147,7 +186,6 @@ public class ReservationServiceImpl implements IReservationService {
         } else {
             reservation.setVehicule(null);
         }
-
         if (clientId != null) {
             Client client = clientRepository.findById(clientId)
                     .orElseThrow(() -> new ResourceNotFoundException("Client", clientId));

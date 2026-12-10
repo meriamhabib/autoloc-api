@@ -6,8 +6,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,11 +21,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.web.dto.ClientTopReservationsDTO;
 import tn.esprit.autoloc.web.dto.ReservationRequest;
 import tn.esprit.autoloc.web.dto.ReservationResponse;
 import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
+import tn.esprit.autoloc.web.dto.VehiculeResponse;
 
 @Tag(name = "Réservations", description = "Gestion des réservations de véhicules")
 @RestController
@@ -110,5 +115,55 @@ public class ReservationController {
     public ReservationResponseDTO creerReservationEtContratAssocie(
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
+
+    // =========================================================================
+    // Keyword queries
+    // =========================================================================
+
+    @Operation(summary = "[Keyword] Réservations d'un client pour un véhicule sur une période de date fin",
+               description = "Retourne les réservations d'un client donné pour un véhicule donné, "
+                       + "dont la date de fin est comprise entre dateFinDebut et dateFinFin, "
+                       + "triées par date de fin décroissante.")
+    @ApiResponse(responseCode = "200", description = "Liste des réservations filtrées")
+    @GetMapping("/client-vehicule")
+    public List<ReservationResponse> findReservationsByClientVehiculeEtPeriodeDateFin(
+            @Parameter(description = "Identifiant du client") @RequestParam Long idClient,
+            @Parameter(description = "Identifiant du véhicule") @RequestParam Long idVehicule,
+            @Parameter(description = "Borne inférieure de date fin (yyyy-MM-dd)")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinDebut,
+            @Parameter(description = "Borne supérieure de date fin (yyyy-MM-dd)")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFinFin) {
+        return reservationService.findReservationsByClientVehiculeEtPeriodeDateFin(
+                idClient, idVehicule, dateFinDebut, dateFinFin);
+    }
+
+    // =========================================================================
+    // JPQL queries
+    // =========================================================================
+
+    @Operation(summary = "[JPQL] Véhicules disponibles pour une ville, une catégorie et une période",
+               description = "Retourne les véhicules dont le statut est DISPONIBLE, rattachés à une agence "
+                       + "dans la ville donnée et appartenant à la catégorie demandée, "
+                       + "en excluant ceux ayant une réservation chevauchant la période.")
+    @ApiResponse(responseCode = "200", description = "Liste des véhicules disponibles")
+    @GetMapping("/vehicules-disponibles")
+    public List<VehiculeResponse> findVehiculesDisponibles(
+            @Parameter(description = "Ville de l'agence") @RequestParam String ville,
+            @Parameter(description = "Catégorie du véhicule (CITADINE, BERLINE, SUV, UTILITAIRE)")
+            @RequestParam CategorieVehicule categorie,
+            @Parameter(description = "Date de début de la période souhaitée (yyyy-MM-dd)")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @Parameter(description = "Date de fin de la période souhaitée (yyyy-MM-dd)")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin);
+    }
+
+    @Operation(summary = "[JPQL] Top 5 des clients par nombre de réservations",
+               description = "Retourne les 5 clients ayant effectué le plus grand nombre de réservations.")
+    @ApiResponse(responseCode = "200", description = "Top 5 clients")
+    @GetMapping("/top5-clients")
+    public List<ClientTopReservationsDTO> findTop5ClientsParNombreDeReservations() {
+        return reservationService.findTop5ClientsParNombreDeReservations();
     }
 }

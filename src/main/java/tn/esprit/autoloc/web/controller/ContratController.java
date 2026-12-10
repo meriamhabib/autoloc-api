@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.AgenceChiffreAffairesDTO;
+import tn.esprit.autoloc.web.dto.AgenceResponse;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.web.dto.ContratRequest;
 import tn.esprit.autoloc.web.dto.ContratResponse;
@@ -101,5 +104,49 @@ public class ContratController {
             @Parameter(description = "Date de fin de la réservation (yyyy-MM-dd)")
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
+    }
+
+    // =========================================================================
+    // Keyword queries
+    // =========================================================================
+
+    @Operation(summary = "[Keyword] Contrats d'un client par nom et prénom",
+               description = "Retourne tous les contrats associés à une réservation du client identifié par son nom et son prénom.")
+    @ApiResponse(responseCode = "200", description = "Liste des contrats du client")
+    @GetMapping("/client")
+    public List<ContratResponse> findContratsByClient(
+            @Parameter(description = "Nom du client") @RequestParam String nom,
+            @Parameter(description = "Prénom du client") @RequestParam String prenom) {
+        return contratService.findContratsByClientNomPrenom(nom, prenom);
+    }
+
+    @Operation(summary = "[Keyword] Agences ayant un contrat supérieur à un montant donné",
+               description = "Retourne la liste des agences dont au moins un contrat de location dépasse le montant indiqué.")
+    @ApiResponse(responseCode = "200", description = "Liste des agences concernées")
+    @GetMapping("/agences-montant-superieur")
+    public List<AgenceResponse> findAgencesAvecContratSuperieurA(
+            @Parameter(description = "Montant minimum (exclus)") @RequestParam BigDecimal montant) {
+        return contratService.findAgencesAvecContratSuperieurA(montant);
+    }
+
+    // =========================================================================
+    // JPQL queries
+    // =========================================================================
+
+    @Operation(summary = "[JPQL] Contrats arrivant à échéance sous N heures",
+               description = "Retourne les contrats valides dont la date de fin de réservation tombe dans les N prochaines heures.")
+    @ApiResponse(responseCode = "200", description = "Liste des contrats proches de l'échéance")
+    @GetMapping("/echeance")
+    public List<ContratResponse> findContratsEcheantSousNHeures(
+            @Parameter(description = "Nombre d'heures avant échéance") @RequestParam int nHeures) {
+        return contratService.findContratsEcheantSousNHeures(nHeures);
+    }
+
+    @Operation(summary = "[JPQL] Chiffre d'affaires par agence",
+               description = "Retourne la somme des montants de contrats regroupée par agence.")
+    @ApiResponse(responseCode = "200", description = "Chiffre d'affaires par agence")
+    @GetMapping("/chiffre-affaires-par-agence")
+    public List<AgenceChiffreAffairesDTO> findChiffreAffairesParAgence() {
+        return contratService.findChiffreAffairesParAgence();
     }
 }
