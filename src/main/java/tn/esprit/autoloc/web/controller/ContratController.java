@@ -134,7 +134,7 @@ public class ContratController {
     // =========================================================================
 
     @Operation(summary = "[JPQL] Contrats arrivant à échéance sous N heures",
-               description = "Retourne les contrats valides dont la date de fin de réservation tombe dans les N prochaines heures.")
+               description = "Contrats valides et confirmés expirant sous N heures. L'expiration a lieu à minuit après la date de fin.")
     @ApiResponse(responseCode = "200", description = "Liste des contrats proches de l'échéance")
     @GetMapping("/echeance")
     public List<ContratResponse> findContratsEcheantSousNHeures(

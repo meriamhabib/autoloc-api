@@ -28,13 +28,13 @@ class SchedulerServicesTest {
         LocalDate aujourdhui = LocalDate.now();
 
         Contrat contratEcheanceDemain = creerContratAvecReservation(1L, true, StatutReservation.CONFIRMEE, aujourdhui.plusDays(1));
-        Contrat contratEcheanceDans2Jours = creerContratAvecReservation(2L, true, StatutReservation.CONFIRMEE, aujourdhui.plusDays(2));
-        Contrat contratHorsFenetre = creerContratAvecReservation(3L, true, StatutReservation.CONFIRMEE, aujourdhui.plusDays(5));
+        Contrat contratEcheanceAujourdhui = creerContratAvecReservation(2L, true, StatutReservation.CONFIRMEE, aujourdhui);
+        Contrat contratHorsFenetre = creerContratAvecReservation(3L, true, StatutReservation.CONFIRMEE, aujourdhui.plusDays(2));
         Contrat contratInvalide = creerContratAvecReservation(4L, false, StatutReservation.CONFIRMEE, aujourdhui.plusDays(1));
 
         List<Contrat> tous = List.of(
                 contratEcheanceDemain,
-                contratEcheanceDans2Jours,
+                contratEcheanceAujourdhui,
                 contratHorsFenetre,
                 contratInvalide);
 
@@ -47,7 +47,7 @@ class SchedulerServicesTest {
                         .filter(Contrat::isValide)
                         .filter(c -> c.getReservation().getStatut() == statut)
                         .filter(c -> !c.getReservation().getDateFin().isBefore(debut)
-                                && !c.getReservation().getDateFin().isAfter(fin))
+                                && c.getReservation().getDateFin().isBefore(fin))
                         .toList();
             }
             throw new UnsupportedOperationException(method);
@@ -63,7 +63,7 @@ class SchedulerServicesTest {
 
         Method m = ContratSchedulerService.class.getMethod("alerterContratsArrivantAEcheance");
         Scheduled scheduled = m.getAnnotation(Scheduled.class);
-        assertEquals("0 0 7 * * MON-FRI", scheduled.cron());
+        assertEquals("0 0 7 * * *", scheduled.cron());
     }
 
     @Test
@@ -99,7 +99,7 @@ class SchedulerServicesTest {
         resEnCours.setIdReservation(102L);
         resEnCours.setStatut(StatutReservation.CONFIRMEE);
         resEnCours.setDateDebut(aujourdhui.minusDays(1));
-        resEnCours.setDateFin(aujourdhui.plusDays(2));
+        resEnCours.setDateFin(aujourdhui);
         resEnCours.setVehicule(vehiculeLoue);
 
         List<Reservation> allReservations = List.of(resExpiree, resMaintenance, resEnCours);

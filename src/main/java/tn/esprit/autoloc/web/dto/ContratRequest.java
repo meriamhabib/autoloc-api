@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.web.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -19,6 +20,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class ContratRequest {
+
+    @Null(message = "L'identifiant du contrat est généré par le serveur")
+    private Long idContrat;
 
     @NotNull(message = "La date de signature est obligatoire")
     private LocalDate dateSignature;

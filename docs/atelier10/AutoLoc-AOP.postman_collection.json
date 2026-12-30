@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "AutoLoc – Atelier 10 Spring AOP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Liste des clients – 200",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/api/clients"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Client introuvable – 404",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/api/clients/9999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

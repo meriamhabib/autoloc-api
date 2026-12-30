@@ -1,0 +1,10 @@
+2026-12-30T21:56:25.469+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @Before | ClientServiceImpl.findAll | Début
+2026-12-30T21:56:25.574+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @AfterReturning | ClientServiceImpl.findAll | Succès
+2026-12-30T21:56:25.574+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @After | ClientServiceImpl.findAll | Fin
+2026-12-30T21:56:25.574+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @Around | ClientServiceImpl.findAll | Durée = 106232 µs
+2026-12-30T21:56:25.639+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @Before | ClientServiceImpl.findById | Début
+2026-12-30T21:56:25.652+01:00  WARN 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @AfterThrowing | ClientServiceImpl.findById | ResourceNotFoundException
+2026-12-30T21:56:25.652+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @After | ClientServiceImpl.findById | Fin
+2026-12-30T21:56:25.652+01:00  INFO 25816 --- [autoloc-api] [           main] t.e.autoloc.config.ServiceLoggingAspect  : [AOP] @Around | ClientServiceImpl.findById | Durée = 12231 µs
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

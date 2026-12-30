@@ -22,10 +22,10 @@ public class ContratSchedulerService {
     private final IContratRepository contratRepository;
 
     /**
-     * Exécuté tous les jours de la semaine (lundi à vendredi) à 07h00 du matin.
+     * Exécuté tous les jours de la semaine à 07h00 du matin.
      * Identifie et journalise les contrats valides dont la location se termine sous 48 heures.
      */
-    @Scheduled(cron = "0 0 7 * * MON-FRI")
+    @Scheduled(cron = "0 0 7 * * *")
     @Transactional(readOnly = true)
     public void alerterContratsArrivantAEcheance() {
         List<Contrat> contrats = identifierContratsArrivantAEcheance();

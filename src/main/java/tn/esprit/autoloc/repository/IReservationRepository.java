@@ -29,15 +29,16 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
     //         (exclut les réservations chevauchantes)
     // -------------------------------------------------------------------------
     @Query("""
-           SELECT DISTINCT r.vehicule FROM Reservation r
-           WHERE r.vehicule.agence.ville = :ville
-             AND r.vehicule.categorie = :categorie
-             AND r.vehicule.statut = tn.esprit.autoloc.domain.StatutVehicule.DISPONIBLE
-             AND r.vehicule NOT IN (
-                 SELECT r2.vehicule FROM Reservation r2
-                 WHERE r2.statut <> tn.esprit.autoloc.domain.StatutReservation.ANNULEE
-                   AND r2.dateDebut < :dateFin
-                   AND r2.dateFin > :dateDebut
+           SELECT v FROM Vehicule v
+           WHERE v.agence.ville = :ville
+             AND v.categorie = :categorie
+             AND v.statut = tn.esprit.autoloc.domain.StatutVehicule.DISPONIBLE
+             AND NOT EXISTS (
+                 SELECT 1 FROM Reservation r
+                 WHERE r.vehicule = v
+                   AND r.statut <> tn.esprit.autoloc.domain.StatutReservation.ANNULEE
+                   AND r.dateDebut <= :dateFin
+                   AND r.dateFin >= :dateDebut
              )
            """)
     List<tn.esprit.autoloc.domain.Vehicule> findVehiculesDisponibles(

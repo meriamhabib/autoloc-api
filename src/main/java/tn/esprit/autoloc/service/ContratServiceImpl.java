@@ -2,6 +2,9 @@ package tn.esprit.autoloc.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.domain.StatutReservation;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
     private final IReservationRepository reservationRepository;
+    private final IAgenceRepository agenceRepository;
 
     @Override
     public ContratResponse create(ContratRequest request) {
@@ -119,7 +123,7 @@ public class ContratServiceImpl implements IContratService {
     // -------------------------------------------------------------------------
     @Override
     public List<AgenceResponse> findAgencesAvecContratSuperieurA(BigDecimal montantMinimum) {
-        return contratRepository.findAgencesAvecContratSuperieurA(montantMinimum)
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montantMinimum)
                 .stream()
                 .map(AgenceMapper::toResponse)
                 .collect(Collectors.toList());
@@ -130,11 +134,14 @@ public class ContratServiceImpl implements IContratService {
     // -------------------------------------------------------------------------
     @Override
     public List<ContratResponse> findContratsEcheantSousNHeures(int nHeures) {
-        LocalDate maintenant = LocalDate.now();
-        // On arrondit N heures au prochain jour entier pour rester en LocalDate
-        long joursSupplementaires = (nHeures + 23) / 24;
-        LocalDate echeance = maintenant.plusDays(joursSupplementaires);
-        return contratRepository.findContratsEcheantSousNHeures(maintenant, echeance)
+        if (nHeures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être positif");
+        }
+        LocalDateTime maintenant = LocalDateTime.now();
+        // La location expire à minuit après la dernière journée réservée.
+        LocalDate finExclusive = maintenant.plusHours(nHeures).toLocalDate();
+        return contratRepository.findContratsArrivantAEcheance(
+                        StatutReservation.CONFIRMEE, maintenant.toLocalDate(), finExclusive)
                 .stream()
                 .map(ContratMapper::toResponse)
                 .collect(Collectors.toList());

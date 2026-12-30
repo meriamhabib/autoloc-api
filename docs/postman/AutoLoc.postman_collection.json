@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "autoloc-collection-v5",
     "name": "AutoLoc",
-    "description": "Collection Postman complète pour AutoLoc API (Atelier 5)",
+    "description": "Atelier 5 – Exécuter chaque dossier dans l’ordre avec le Collection Runner et l’environnement local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -594,14 +594,22 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_agenceId\", \"\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
-                  "const res = pm.response.json();",
-                  "pm.environment.set(\"agenceId\", res.idAgence || res.id);"
-                ],
-                "type": "text/javascript"
+                  "if (pm.response.code === 201) pm.variables.set(\"test_agenceId\", pm.response.json().idAgence);"
+                ]
               }
             }
           ]
@@ -688,6 +696,110 @@
               }
             }
           ]
+        },
+        {
+          "name": "5. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/agences/{{test_agenceId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_agenceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/agences/{{test_agenceId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Agence Tunis Centre\",\n  \"ville\": \"Sousse\",\n  \"adresse\": \"12 Avenue Habib Bourguiba\",\n  \"telephone\": \"+216 71 123 456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_agenceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().ville).to.eql(\"Sousse\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/agences/{{test_agenceId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_agenceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_agenceId\");"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -766,14 +878,22 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_clientId\", \"\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
-                  "const res = pm.response.json();",
-                  "pm.environment.set(\"clientId\", res.idClient || res.id);"
-                ],
-                "type": "text/javascript"
+                  "if (pm.response.code === 201) pm.variables.set(\"test_clientId\", pm.response.json().idClient);"
+                ]
               }
             }
           ]
@@ -860,6 +980,110 @@
               }
             }
           ]
+        },
+        {
+          "name": "5. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clients/{{test_clientId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_clientId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/clients/{{test_clientId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Ali\",\n  \"email\": \"mohamed.bensalah@email.com\",\n  \"telephone\": \"98123456\",\n  \"numPermis\": \"B-123456\",\n  \"dateInscription\": \"2026-10-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_clientId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().prenom).to.eql(\"Ali\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/clients/{{test_clientId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_clientId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_clientId\");"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -938,14 +1162,22 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_vehiculeId\", \"\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
-                  "const res = pm.response.json();",
-                  "pm.environment.set(\"vehiculeId\", res.idVehicule || res.id);"
-                ],
-                "type": "text/javascript"
+                  "if (pm.response.code === 201) pm.variables.set(\"test_vehiculeId\", pm.response.json().idVehicule);"
+                ]
               }
             }
           ]
@@ -994,6 +1226,110 @@
                   "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
                 ],
                 "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehicules/{{test_vehiculeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_vehiculeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/vehicules/{{test_vehiculeId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"240 TUN 1234\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"208\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 125,\n  \"statut\": \"DISPONIBLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_vehiculeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().tarifJournalier).to.eql(125));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/vehicules/{{test_vehiculeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_vehiculeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_vehiculeId\");"
+                ]
               }
             }
           ]
@@ -1075,12 +1411,22 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_employeId\", \"\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.variables.set(\"test_employeId\", pm.response.json().idEmploye);"
+                ]
               }
             }
           ]
@@ -1129,6 +1475,110 @@
                   "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
                 ],
                 "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/employes/{{test_employeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_employeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/employes/{{test_employeId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Trabelsi\",\n  \"prenom\": \"Yassine\",\n  \"role\": \"MANAGER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_employeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().role).to.eql(\"MANAGER\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/employes/{{test_employeId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_employeId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_employeId\");"
+                ]
               }
             }
           ]
@@ -1210,12 +1660,22 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_equipementId\", \"\");"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));"
-                ],
-                "type": "text/javascript"
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.variables.set(\"test_equipementId\", pm.response.json().idEquipement);"
+                ]
               }
             }
           ]
@@ -1264,6 +1724,110 @@
                   "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
                 ],
                 "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/equipements/{{test_equipementId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_equipementId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/equipements/{{test_equipementId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"GPS test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_equipementId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().libelle).to.eql(\"GPS test\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/equipements/{{test_equipementId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_equipementId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_equipementId\");"
+                ]
               }
             }
           ]
@@ -1354,6 +1918,168 @@
               }
             }
           ]
+        },
+        {
+          "name": "3. Créer une reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-11-10\",\n  \"dateFin\": \"2026-11-14\",\n  \"statut\": \"EN_ATTENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_reservationId\", \"\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.variables.set(\"test_reservationId\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reservations/{{test_reservationId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_reservationId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/reservations/{{test_reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-11-10\",\n  \"dateFin\": \"2026-11-14\",\n  \"statut\": \"CONFIRMEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_reservationId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().statut).to.eql(\"CONFIRMEE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/reservations/{{test_reservationId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_reservationId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_reservationId\");"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1438,6 +2164,168 @@
                   "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
                 ],
                 "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Créer une maintenance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenances"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-11-10\",\n  \"dateFin\": \"2026-11-14\",\n  \"description\": \"Vidange moteur\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"test_maintenanceId\", \"\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.variables.set(\"test_maintenanceId\", pm.response.json().idMaintenance);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Consulter par identifiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/maintenances/{{test_maintenanceId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_maintenanceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Modifier par identifiant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/maintenances/{{test_maintenanceId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-11-10\",\n  \"dateFin\": \"2026-11-14\",\n  \"description\": \"Entretien test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_maintenanceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Modification vérifiée\", () => pm.expect(pm.response.json().description).to.eql(\"Entretien test\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Supprimer par identifiant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/maintenances/{{test_maintenanceId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"test_maintenanceId\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));",
+                  "pm.variables.unset(\"test_maintenanceId\");"
+                ]
               }
             }
           ]

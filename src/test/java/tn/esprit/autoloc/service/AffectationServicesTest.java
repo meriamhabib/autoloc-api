@@ -156,7 +156,7 @@ class AffectationServicesTest {
 
         reservationService = new ReservationServiceImpl(reservationRepo, vehiculeRepo, clientRepo, contratRepo);
         vehiculeService = new VehiculeServiceImpl(vehiculeRepo, agenceRepo, equipementRepo, maintenanceRepo);
-        contratService = new ContratServiceImpl(contratRepo, reservationRepo);
+        contratService = new ContratServiceImpl(contratRepo, reservationRepo, agenceRepo);
 
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());

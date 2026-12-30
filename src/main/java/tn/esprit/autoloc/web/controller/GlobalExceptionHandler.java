@@ -7,7 +7,10 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -66,9 +69,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Map<String, Object>> handleInvalidRequest() {
+        return ResponseEntity.badRequest().body(Map.of(
+                "statut", 400, "erreur", "Corps ou paramètre de requête invalide",
+                "horodatage", LocalDateTime.now()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
         Map<String, Object> body = new LinkedHashMap<>();
+        // Conserver le statut HTTP de Spring et ses en-têtes (notamment Allow pour 405).
+        if (ex instanceof ErrorResponse error) {
+            body.put("statut", error.getStatusCode().value());
+            body.put("erreur", error.getBody().getTitle());
+            body.put("message", error.getBody().getDetail());
+            body.put("horodatage", LocalDateTime.now());
+            return ResponseEntity.status(error.getStatusCode()).headers(error.getHeaders()).body(body);
+        }
         body.put("statut", HttpStatus.INTERNAL_SERVER_ERROR.value());
         body.put("erreur", "Erreur interne du serveur");
         body.put("message", ex.getMessage());

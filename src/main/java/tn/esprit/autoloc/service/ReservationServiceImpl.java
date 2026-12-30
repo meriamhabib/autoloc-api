@@ -150,6 +150,7 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public List<VehiculeResponse> findVehiculesDisponibles(
             String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        validerPeriode(dateDebut, dateFin);
         return reservationRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
                 .stream()
                 .map(VehiculeMapper::toResponse)
